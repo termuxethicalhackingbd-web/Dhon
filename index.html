@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<title>Global Cash — Legendary Godzilla Hyper</title>
+
+<!-- Fonts -->
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+
+<!-- Ads SDK (provided) -->
+<script src="//libtl.com/sdk.js" data-zone="9973169" data-sdk="show_9973169"></script>
+
+<!-- Telegram WebApp -->
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+
+<style>
+:root{
+  --bg1:#0f1724; --bg2:#0b1020; --neon1:#ffd54a; --neon2:#ff6a00; --accent:#7c4dff;
+  --muted:#9aa4b2; --card:#0e1624; --success:#2ecc71; --danger:#ff6b6b;
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{
+  margin:0;font-family:Inter,system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial;
+  background: radial-gradient(1200px 600px at 10% 10%, rgba(124,77,255,0.06), transparent 8%),
+              linear-gradient(160deg,var(--bg1),var(--bg2));
+  color:#e6eef6; -webkit-font-smoothing:antialiased; -moz-osx-font-smoothing:grayscale;
+  display:flex; justify-content:center; padding:20px 16px 130px;
+}
+
+/* App container */
+.app { width:100%; max-width:920px; }
+
+/* Header */
+.header {
+  display:flex; align-items:center; gap:16px; margin-bottom:18px;
+}
+.brand {
+  width:64px; height:64px; border-radius:14px; display:flex; align-items:center; justify-content:center;
+  background: linear-gradient(135deg,var(--neon1),var(--neon2)); color:#0a0b0f; font-weight:800; font-size:20px;
+  box-shadow: 0 8px 30px rgba(255,106,0,0.12), 0 2px 6px rgba(0,0,0,0.6);
+}
+.title { font-size:20px; font-weight:700; line-height:1; }
+.subtitle { color:var(--muted); font-size:13px }
+
+/* layout grid */
+.grid {
+  display:grid; grid-template-columns:1fr 360px; gap:18px;
+}
+@media (max-width:880px){ .grid{grid-template-columns:1fr} .rightCol{order:2} .leftCol{order:1} }
+
+/* Card */
+.card {
+  background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(0,0,0,0.15));
+  border-radius:14px; padding:18px; border:1px solid rgba(255,255,255,0.03);
+  box-shadow: 0 8px 24px rgba(2,6,23,0.6);
+}
+
+/* Balance */
+.balanceBig { font-size:34px; font-weight:800; color:#fff; }
+.smallMuted{ color:var(--muted); font-size:13px; }
+
+/* Ad & Game buttons */
+.btnRow { display:flex; gap:12px; flex-wrap:wrap; margin-top:14px; }
+.btn {
+  background: linear-gradient(135deg,var(--neon1),var(--neon2));
+  color:#07101a; border:none; padding:12px 14px; border-radius:12px; font-weight:700; cursor:pointer;
+  box-shadow: 0 10px 30px rgba(255,106,0,0.12);
+  transition: transform .14s ease, box-shadow .14s ease;
+}
+.btn:hover{ transform: translateY(-6px); box-shadow: 0 18px 40px rgba(255,106,0,0.18); }
+.btn.ghost { background:transparent; color:var(--neon1); border:1px solid rgba(255,255,255,0.04); box-shadow:none; }
+.btn.game { background: linear-gradient(135deg,#6ee7b7,#34d399); color:#052014; }
+
+/* Ad grid / game grid */
+.gridCards { display:grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap:12px; margin-top:12px; }
+@media (max-width:520px){ .gridCards{grid-template-columns:1fr} }
+
+/* Referral link box */
+.refBox { background:#071225; padding:10px; border-radius:10px; border:1px dashed rgba(124,77,255,0.12); cursor:pointer; }
+
+/* Withdraw */
+.input { width:100%; padding:10px;border-radius:10px;border:1px solid rgba(255,255,255,0.03); background:transparent; color:inherit; margin-top:8px }
+
+/* Neon footer hint */
+.footerHint{ margin-top:10px; color:var(--muted); font-size:13px; text-align:center }
+
+/* Toast */
+.toast {
+  position:fixed; left:50%; transform:translateX(-50%); bottom:92px; min-width:220px; max-width:90%;
+  padding:12px 14px; border-radius:12px; font-weight:700; display:none; z-index:9999;
+  box-shadow: 0 12px 38px rgba(0,0,0,0.5);
+}
+.toast.info{ background:linear-gradient(120deg,#dbeafe,#bfdbfe); color:#022558 }
+.toast.success{ background:linear-gradient(120deg,#d1fae5,#bbf7d0); color:#064e3b }
+.toast.error{ background:linear-gradient(120deg,#fee2e2,#fecaca); color:#7f1d1d }
+
+/* Confetti canvas */
+#confettiCanvas{ position:fixed; left:0; top:0; pointer-events:none; z-index:9998 }
+
+/* small badges */
+.badge { display:inline-block; padding:6px 8px; border-radius:999px; background:rgba(255,255,255,0.04); color:var(--muted); font-weight:700; font-size:12px; }
+
+/* animated glow */
+.glow {
+  position:relative;
+}
+.glow::after{
+  content:""; position:absolute; inset:-8px; border-radius:14px; filter:blur(14px);
+  background: linear-gradient(45deg, rgba(124,77,255,0.10), rgba(255,106,0,0.06)); z-index:-1;
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="header">
+    <div class="brand">GC</div>
+    <div>
+      <div class="title">Global Cash — Legendary Godzilla Hyper</div>
+      <div class="subtitle">Play • Watch Ads • Earn USDT — Frontend demo (local)</div>
+    </div>
+  </div>
+
+  <div class="grid">
+    <!-- LEFT COL -->
+    <div class="leftCol">
+      <!-- Balance Card -->
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <div>
+            <div class="smallMuted">Current Balance</div>
+            <div class="balanceBig" id="balanceDisplay">USDT 0.000</div>
+            <div class="smallMuted" id="balanceSubtitle">Available to withdraw: USDT 0.000</div>
+          </div>
+          <div style="text-align:right">
+            <div class="badge" id="dailyBadge">Today: 0 / 1000</div>
+            <div style="height:12px"></div>
+            <button class="btn ghost" id="joinChannelBtn">Join Channel</button>
+          </div>
+        </div>
+
+        <div style="margin-top:14px" class="smallMuted">Quick actions</div>
+        <div class="btnRow">
+          <button class="btn" id="watchAdBtn">Watch Ad (+0.005 USDT)</button>
+          <button class="btn" id="playRandBtn">Play Random Game</button>
+          <button class="btn ghost" id="claimRefBtn">Claim Referral</button>
+        </div>
+      </div>
+
+      <!-- Ads quick grid -->
+      <div class="card glow">
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <div><strong>Ad Slots</strong><div class="smallMuted">Tap any slot to watch & earn</div></div>
+          <div class="smallMuted">Reward: +0.005 USDT</div>
+        </div>
+
+        <div class="gridCards" id="adsGrid">
+          <!-- 10 ad cards inserted by JS -->
+        </div>
+      </div>
+
+      <!-- Games grid -->
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <div><strong>Games</strong><div class="smallMuted">Mini-games — watch an ad to earn</div></div>
+          <div class="smallMuted">Win small bonus</div>
+        </div>
+
+        <div class="gridCards" id="gamesGrid">
+          <!-- 10 game cards inserted by JS -->
+        </div>
+      </div>
+
+    </div>
+
+    <!-- RIGHT COL -->
+    <div class="rightCol">
+      <!-- Referral -->
+      <div class="card" style="margin-bottom:12px;">
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <div><strong>Referral</strong><div class="smallMuted">Invite friends, earn 0.01 USDT + 10% commission</div></div>
+          <div class="badge" id="refCountBadge">Refs: 0</div>
+        </div>
+
+        <div style="margin-top:12px">
+          <div id="refBox" class="refBox" title="Click to copy referral link">—</div>
+          <div style="margin-top:8px" class="smallMuted">Click to copy. New joiners must open your link in Telegram.</div>
+        </div>
+      </div>
+
+      <!-- Withdraw -->
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <div><strong>Withdraw</strong><div class="smallMuted">Min 1 USDT — bKash / Nagad / Binance</div></div>
+          <div class="badge" id="pendingBadge">No pending</div>
+        </div>
+
+        <div style="margin-top:12px">
+          <label class="smallMuted">Method</label>
+          <select id="withdrawMethod" class="input">
+            <option value="bKash">bKash</option>
+            <option value="Nagad">Nagad</option>
+            <option value="Binance">Binance</option>
+          </select>
+
+          <label class="smallMuted">Amount (USDT)</label>
+          <input id="withdrawAmount" class="input" type="number" min="1" step="0.01" placeholder="1.00">
+
+          <label class="smallMuted">Account / Wallet</label>
+          <input id="withdrawAccount" class="input" placeholder="e.g. +8801xxxxxxxx / BSC/Trc20 address">
+
+          <div style="margin-top:12px; display:flex; gap:8px;">
+            <button class="btn" id="requestWithdrawBtn">Request Withdraw</button>
+            <button class="btn ghost" id="withdrawHistoryBtn">History</button>
+          </div>
+          <div class="smallMuted" style="margin-top:10px">Requests processed 1 min — 48 hrs (simulated)</div>
+        </div>
+      </div>
+
+      <!-- Admin panel small -->
+      <div class="card">
+        <strong>Admin</strong>
+        <div class="smallMuted" style="margin-top:8px">Admin ID: <span id="adminIdDisplay">—</span></div>
+        <div style="margin-top:10px">
+          <button class="btn ghost" id="notifyAdminBtn">Notify Admin (sendData)</button>
+        </div>
+      </div>
+
+      <div class="footerHint">VPN friendly • Works from AUS/US/CAN etc.</div>
+    </div>
+  </div>
+</div>
+
+<!-- Confetti Canvas -->
+<canvas id="confettiCanvas"></canvas>
+
+<!-- Toast -->
+<div id="toast" class="toast info"></div>
+
+<script>
+/* ---------------------------
+   Legendary Godzilla Hyper — Frontend-only app
+   - All user data is stored in localStorage under "gch_state_v1"
+   - Ads use show_9973169() if available; fallback to simulated ad
+   - Referral: shows referral link (uses tg.initDataUnsafe.user.id when present)
+   - Withdraw: sends tg.sendData(payload) to notify admin; simulated payout
+   --------------------------- */
+
+(function(){
+  // --- Constants
+  const ADMIN_ID = 6209706593; // change to your Telegram admin ID
+  const BOT_USERNAME = 'Global_Cash_All_Bot'; // without @
+  const AD_REWARD_CENTS = 0.5; // 0.005 USDT (we use cents: 100 cents = 1 USDT)
+  const REF_BONUS_CENTS = 1; // 0.01 USDT per referral
+  const REF_COMMISSION = 0.10; // 10% commission
+  const WITHDRAW_MIN_CENTS = 100; // 1 USDT
+  const DAILY_AD_LIMIT = 1000;
+
+  // --- Elements
+  const balanceDisplay = document.getElementById('balanceDisplay');
+  const balanceSubtitle = document.getElementById('balanceSubtitle');
+  const dailyBadge = document.getElementById('dailyBadge');
+  const adsGrid = document.getElementById('adsGrid');
+  const gamesGrid = document.getElementById('gamesGrid');
+  const refBox = document.getElementById('refBox');
+  const refCountBadge = document.getElementById('refCountBadge');
+  const toast = document.getElementById('toast');
+  const reqWithdrawBtn = document.getElementById('requestWithdrawBtn');
+  const withdrawMethodEl = document.getElementById('withdrawMethod');
+  const withdrawAmountEl = document.getElementById('withdrawAmount');
+  const withdrawAccountEl = document.getElementById('withdrawAccount');
+  const pendingBadge = document.getElementById('pendingBadge');
+  const adminIdDisplay = document.getElementById('adminIdDisplay');
+  const notifyAdminBtn = document.getElementById('notifyAdminBtn');
+  const joinChannelBtn = document.getElementById('joinChannelBtn');
+  const claimRefBtn = document.getElementById('claimRefBtn');
+  const playRandBtn = document.getElementById('playRandBtn');
+
+  // Confetti
+  const confettiCanvas = document.getElementById('confettiCanvas');
+  confettiCanvas.width = window.innerWidth;
+  confettiCanvas.height = window.innerHeight;
+  const ctx = confettiCanvas.getContext('2d');
+  let confettiParticles = [];
+
+  // Telegram WebApp
+  const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
+  try { if(tg && tg.ready) tg.ready(); if(tg && tg.expand) tg.expand(); } catch(e){}
+
+  // --- State
+  const stateDefault = {
+    balanceInCents: 0,
+    totalAds: 0,
+    dailyAds: 0,
+    lastAdDate: null,
+    referrals: 0,
+    referralEarningsCents: 0,
+    pendingWithdrawals: [],
+    withdrawHistory: []
+  };
+  let state = loadState();
+
+  // --- Utilities
+  function centsToUSDT(c){ return (c/100).toFixed(3); }
+  function showToast(message, type='info', ms=3000){
+    toast.textContent = message;
+    toast.className = 'toast ' + (type==='info' ? 'info' : (type==='success' ? 'success' : 'error'));
+    toast.style.display = 'block';
+    clearTimeout(toast._t);
+    toast._t = setTimeout(()=>{ toast.style.display='none'; }, ms);
+  }
+  function saveState(){ localStorage.setItem('gch_state_v1', JSON.stringify(state)); }
+  function loadState(){
+    try{
+      const raw = localStorage.getItem('gch_state_v1');
+      const parsed = raw ? JSON.parse(raw) : null;
+      const s = parsed ? Object.assign({}, stateDefault, parsed) : Object.assign({}, stateDefault);
+      // reset daily if new day
+      const today = new Date().toISOString().split('T')[0];
+      if(s.lastAdDate !== today){ s.dailyAds = 0; s.lastAdDate = today; }
+      return s;
+    }catch(e){ return Object.assign({}, stateDefault); }
+  }
+
+  function updateUI(){
+    balanceDisplay.textContent = `USDT ${centsToUSDT(state.balanceInCents)}`;
+    balanceSubtitle.textContent = `Available to withdraw: USDT ${centsToUSDT(Math.floor(state.balanceInCents))}`;
+    dailyBadge.textContent = `Today: ${state.dailyAds} / ${DAILY_AD_LIMIT}`;
+    refCountBadge.textContent = `Refs: ${state.referrals}`;
+    pendingBadge.textContent = state.pendingWithdrawals.length ? `${state.pendingWithdrawals.length} pending` : 'No pending';
+    adminIdDisplay.textContent = ADMIN_ID;
+    // referral earnings displayed on hover via title
+    refBox.title = `Referrals: ${state.referrals} • Earnings: USDT ${centsToUSDT(state.referralEarningsCents)}`;
+    saveState();
+  }
+
+  // --- Confetti simple implementation ---
+  function spawnConfetti(x,y,amount=20){
+    for(let i=0;i<amount;i++){
+      confettiParticles.push({
+        x:x, y:y,
+        vx:(Math.random()-0.5)*6, vy:(Math.random()*-6)-2,
+        r: Math.random()*6+4,
+        color: `hsl(${Math.floor(Math.random()*360)},80%,60%)`,
+        life: Math.random()*90+60
+      });
+    }
+    if(confettiParticles.length) renderConfetti();
+  }
+  function renderConfetti(){
+    ctx.clearRect(0,0,confettiCanvas.width, confettiCanvas.height);
+    let alive = [];
+    confettiParticles.forEach(p=>{
+      p.x += p.vx; p.y += p.vy; p.vy += 0.18; p.life--;
+      ctx.fillStyle = p.color;
+      ctx.beginPath(); ctx.ellipse(p.x,p.y,p.r, p.r*0.6, 0,0,Math.PI*2); ctx.fill();
+      if(p.life>0 && p.y < confettiCanvas.height+50) alive.push(p);
+    });
+    confettiParticles = alive;
+    if(confettiParticles.length) requestAnimationFrame(renderConfetti); else ctx.clearRect(0,0,confettiCanvas.width, confettiCanvas.height);
+  }
+  window.addEventListener('resize', ()=>{ confettiCanvas.width = window.innerWidth; confettiCanvas.height = window.innerHeight; });
+
+  // --- Ads handling with fallback
+  function playAd(callbackSuccess, callbackFail, mode='default'){
+    // Simulate or call SDK
+    try{
+      if(typeof show_9973169 === 'function'){
+        const res = show_9973169(mode==='pop' ? 'pop' : undefined);
+        if(res && typeof res.then === 'function'){
+          res.then(()=> callbackSuccess && callbackSuccess()).catch(err => callbackFail ? callbackFail(err) : showToast('Ad error','error'));
+        }else{
+          // if the SDK returns nothing, assume success after small delay
+          setTimeout(()=> callbackSuccess && callbackSuccess(), 700);
+        }
+      } else {
+        // fallback simulate
+        console.warn('Ad SDK not found — simulating ad');
+        setTimeout(()=> callbackSuccess && callbackSuccess(), 800);
+      }
+    }catch(e){
+      console.error('playAd error', e);
+      if(callbackFail) callbackFail(e); else showToast('Ad failed','error');
+    }
+  }
+
+  // --- Core actions: watch ad / reward
+  function rewardForAd(source='ad'){
+    // check daily limit
+    if(state.dailyAds >= DAILY_AD_LIMIT){ showToast('Daily ad limit reached','error'); return; }
+    state.totalAds += 1;
+    state.dailyAds += 1;
+    state.balanceInCents += AD_REWARD_CENTS;
+    saveState(); updateUI();
+    showToast(`+${(AD_REWARD_CENTS/100).toFixed(3)} USDT added`, 'success');
+    // confetti small burst
+    spawnConfetti(window.innerWidth/2, 200, 18);
+  }
+
+  // --- Build ad cards and game cards
+  function buildGrids(){
+    adsGrid.innerHTML = '';
+    for(let i=1;i<=10;i++){
+      const el = document.createElement('div');
+      el.className = 'card';
+      el.style.padding='12px';
+      el.style.cursor='pointer';
+      el.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center">
+                        <div><strong>Ad Slot #${i}</strong><div class="smallMuted">Tap to watch</div></div>
+                        <div class="smallMuted">+0.005</div>
+                      </div>`;
+      el.addEventListener('click', ()=>{
+        showToast('Loading ad...', 'info', 3000);
+        playAd(()=> rewardForAd('adSlot'), ()=> showToast('Ad failed','error'));
+      });
+      adsGrid.appendChild(el);
+    }
+
+    gamesGrid.innerHTML = '';
+    for(let i=1;i<=10;i++){
+      const g = document.createElement('div');
+      g.className='card';
+      g.style.padding='12px';
+      g.style.cursor='pointer';
+      g.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center">
+                      <div><strong>Game ${i}</strong><div class="smallMuted">Quick play — watch ad to get reward</div></div>
+                      <div><button class="btn game" style="padding:8px 10px">Play</button></div>
+                     </div>`;
+      g.querySelector('button').addEventListener('click', ()=>{
+        showToast('Loading rewarded ad...', 'info', 4000);
+        playAd(()=>{ rewardForAd('game'); showToast('Game reward added','success'); }, ()=> showToast('Ad failed','error'), 'pop');
+      });
+      gamesGrid.appendChild(g);
+    }
+  }
+
+  // --- Referral handling (frontend)
+  function setupReferral(){
+    // prefer telegram user id if available
+    let userId = null;
+    try{ if(tg && tg.initDataUnsafe && tg.initDataUnsafe.user) userId = tg.initDataUnsafe.user.id; }catch(e){}
+    if(!userId) userId = Math.floor(Math.random()*9000000)+1000000;
+    const link = `https://t.me/${BOT_USERNAME}?start=ref${userId}`;
+    refBox.textContent = link;
+    refBox.addEventListener('click', ()=>{
+      navigator.clipboard.writeText(link).then(()=> showToast('Referral link copied', 'success')).catch(()=> showToast('Copy failed','error'));
+    });
+
+    // If this webapp is opened with start_param (new user via referral), notify admin
+    try{
+      if(tg && tg.initDataUnsafe && tg.initDataUnsafe.start_param){
+        const sp = tg.initDataUnsafe.start_param;
+        if(sp && sp.startsWith('ref')){
+          const refId = sp.replace('ref','');
+          // notify admin (so backend/admin can credit referrer)
+          const payload = {type:'ref_join', referrerId: refId, newUserId: (tg.initDataUnsafe.user && tg.initDataUnsafe.user.id) ? tg.initDataUnsafe.user.id : 'unknown', time: new Date().toISOString()};
+          try{ if(tg && tg.sendData) tg.sendData(JSON.stringify(payload)); }catch(e){}
+          // frontend: simulate giving the referrer bonus if this browser is the referrer (only local)
+          // We can't credit another user's localStorage — must be handled by server/admin.
+          showToast('Welcome! You joined via a referral link', 'success', 3500);
+        }
+      }
+    }catch(e){ console.error(e); }
+  }
+
+  // --- Claim referral (demo: increment own referral count for testing) ---
+  claimRefBtn.addEventListener('click', ()=>{
+    state.referrals += 1;
+    // credit referral bonus to this user for demo purpose
+    const bonus = REF_BONUS_CENTS + Math.round(REF_BONUS_CENTS * REF_COMMISSION);
+    state.referralEarningsCents += bonus;
+    state.balanceInCents += REF_BONUS_CENTS; // direct 0.01 to referred user? here we give to this user as demo
+    saveState(); updateUI();
+    showToast(`Referral +0.01 USDT awarded (demo)`, 'success', 3000);
+  });
+
+  // --- Withdraw handling (frontend simulation + notify admin) ---
+  reqWithdrawBtn.addEventListener('click', ()=>{
+    const method = withdrawMethodEl.value;
+    const account = withdrawAccountEl.value.trim();
+    const amount = Math.round(parseFloat(withdrawAmountEl.value || '0') * 100);
+    if(isNaN(amount) || amount < WITHDRAW_MIN_CENTS){ showToast('Minimum withdraw 1 USDT','error'); return; }
+    if(amount > state.balanceInCents){ showToast('Insufficient balance','error'); return; }
+    if(!account){ showToast('Enter account/wallet','error'); return; }
+
+    // create request
+    const req = { id: 'w'+Date.now(), method, account, amountCents: amount, status:'pending', time: new Date().toISOString() };
+    state.pendingWithdrawals.push(req);
+    saveState(); updateUI();
+    showToast('Withdraw request sent to admin', 'info', 3000);
+
+    // notify admin via Telegram WebApp sendData payload
+    try{
+      const user = (tg && tg.initDataUnsafe && tg.initDataUnsafe.user) ? tg.initDataUnsafe.user : {id:'unknown', username:'N/A', first_name:''};
+      const payload = { type:'withdraw_request', userId: user.id || 'unknown', username: user.username || 'N/A', amount: (amount/100).toFixed(2), method, account, reqId: req.id, time: req.time };
+      if(tg && tg.sendData) tg.sendData(JSON.stringify(payload));
+    }catch(e){ console.warn('sendData failed', e); }
+
+    // simulate payout processing in frontend: randomly after 1-5 seconds (demo only)
+    setTimeout(()=>{
+      // mark success
+      const idx = state.pendingWithdrawals.findIndex(r=>r.id===req.id);
+      if(idx>=0){ state.pendingWithdrawals[idx].status='success'; state.withdrawHistory.push(state.pendingWithdrawals[idx]); state.pendingWithdrawals.splice(idx,1); }
+      state.balanceInCents -= amount; saveState(); updateUI();
+      showToast(`Withdraw ${ (amount/100).toFixed(2) } USDT successful`, 'success', 4000);
+    }, 2000 + Math.random()*4000);
+  });
+
+  // --- Admin notify button (sendData) ---
+  notifyAdminBtn.addEventListener('click', ()=>{
+    try{
+      const payload = { type:'admin_ping', time: new Date().toISOString() };
+      if(tg && tg.sendData){ tg.sendData(JSON.stringify(payload)); showToast('Admin notified','success'); }
+      else showToast('Telegram interface not available','error');
+    }catch(e){ showToast('Failed to notify','error'); }
+  });
+
+  // Join channel button (front-end hint + notify)
+  joinChannelBtn.addEventListener('click', ()=>{
+    // open channel URL — replace with your channel URL
+    const CH_URL = 'https://t.me/tesnet_mining_airdrop';
+    window.open(CH_URL,'_blank');
+    // notify admin to verify
+    try{ if(tg && tg.sendData) tg.sendData(JSON.stringify({type:'joined_channel', time:new Date().toISOString()})); }catch(e){}
+    showToast('Open channel — after joining click Claim Referral (admin verify)','info');
+  });
+
+  // Play random game
+  playRandBtn.addEventListener('click', ()=>{
+    const idx = Math.floor(Math.random()*10);
+    const gameBtn = gamesGrid.children[idx];
+    if(gameBtn){
+      const playBtn = gameBtn.querySelector('button');
+      if(playBtn) playBtn.click();
+    }
+  });
+
+  // --- Initialize app
+  function init(){
+    buildGrids();
+    setupReferral();
+    updateUI();
+    // Action: watchAdBtn
+    document.getElementById('watchAdBtn').addEventListener('click', ()=>{
+      showToast('Loading ad...', 'info', 2000);
+      playAd(()=> rewardForAd('watchBtn'), ()=> showToast('Ad failed','error'));
+    });
+
+    // refill withdrawAmount to max available when focusing (convenience)
+    withdrawAmountEl.addEventListener('focus', ()=> withdrawAmountEl.value = (state.balanceInCents/100).toFixed(2));
+
+    // handle referral start param — if user opened via ref link, send notification to admin (done in setupReferral)
+    // expose some debugging on long-press adminIdDisplay to clear localStorage (for dev)
+    adminIdDisplay.addEventListener('dblclick', ()=>{ if(confirm('Clear demo data?')){ localStorage.removeItem('gch_state_v1'); location.reload(); }});
+  }
+
+  init();
+
+  // Expose for console debugging
+  window.__gch_state = state;
+  window.__gch_save = saveState;
+
+})();
+</script>
+</body>
+</html>
